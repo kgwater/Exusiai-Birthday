@@ -13,6 +13,9 @@ main:before{background:center / cover url(roof.webp)}
 main.base:before{background-image:url(street.webp)}
 main:after{z-index:-1;background:linear-gradient(#030d1f80,transparent 17%,transparent 48%,#0a0d1344 65%,#080b10f5 95%)}
 #actor{position:absolute;left:50%;transform:translateX(-50%);top:2%;width:calc((100dvh - var(--panel)) * 2.32);z-index:-2}
+#actor{aspect-ratio:1024/720;overflow:hidden;pointer-events:none}
+#actor img{display:block;width:100%}
+#actor img.sheet{width:300%;position:absolute;left:var(--left);top:var(--top)}
 header,nav,form,.speaker,.meta,.bar{display:flex;align-items:center;gap:10px}
 header,.bar,.meta{justify-content:space-between}
 header{padding:26px 4%;align-items:flex-start}
@@ -69,7 +72,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
 }
 </style>
 <main id="scene">
-<img id="actor" alt="新约能天使" src="new.webp">
+<div id="actor" role="img" aria-label="新约能天使"><img src="new.webp" alt=""></div>
 <header>
  <div><h1><b>12.24</b>生日专线</h1><span id="place">拉特兰 · 屋顶</span></div>
  <nav>
@@ -96,6 +99,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
 <dialog id="about"><header>生日专线 · 非官方 AI 对话<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
 <p>苹果派留言为预录语音。活动于北京时间 12 月 24 日结束。文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。请勿透露个人信息。每条消息限 300 字，同一会话或公网 IP 共 30 次。</p>
 角色与美术版权归鹰角网络等权利人所有。立绘及场景来自 PRTS
+<a href="https://prts.wiki/w/剧情资源概览" target="_blank" rel="noopener">剧情资源概览</a>、
 <a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
 <a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
 </dialog>
@@ -134,10 +138,48 @@ async function connect(){
   refresh()
 }
 let latest
+const moods=['平静','开心','俏皮','惊讶','担心','沉思','认真','倾听','感动']
+let mood='平静'
+const sheets={}
+function express(next){
+  mood=moods.includes(next)?next:'平静'
+  const index=moods.indexOf(mood)
+  const actor=$('actor')
+  const style=$('scene').classList.contains('base')?'base':'new'
+  actor.setAttribute('aria-label',$('who').textContent+'，'+mood)
+  actor.style.setProperty('--left',-(index%3)*100+'%')
+  actor.style.setProperty('--top',-Math.floor(index/3)*100+'%')
+  if(actor.dataset.style===style)return
+  actor.dataset.style=style
+  const fallback=new Image()
+  fallback.src=style+'.webp'
+  fallback.alt=''
+  actor.replaceChildren(fallback)
+  if(!sheets[style]){
+    const img=new Image()
+    img.className='sheet'
+    img.alt=''
+    img.src='moods-'+style+'.webp'
+    sheets[style]=img.decode().then(()=>img)
+  }
+  sheets[style].then(img=>{
+    if(actor.dataset.style===style)actor.replaceChildren(img)
+  }).catch(()=>{delete sheets[style]})
+}
+function inferMood(text){
+  if(/别怕|别难过|担心|没事吧|心疼/.test(text))return '担心'
+  if(/哇|天哪|真的假的|居然|竟然/.test(text))return '惊讶'
+  if(/谢谢|感动|真好|记得我/.test(text))return '感动'
+  if(/嘿嘿|逗你|开玩笑|猜猜/.test(text))return '俏皮'
+  if(/哈哈|开心|高兴|太好了/.test(text))return '开心'
+  if(/想想|也许|或许/.test(text))return '沉思'
+  if(/放心|交给我|认真/.test(text))return '认真'
+  return '平静'
+}
 $('swap').onclick=()=>{
  const base=$('scene').classList.toggle('base')
- $('actor').src=base?'base.webp':'new.webp'
- $('actor').alt=$('who').textContent=base?'能天使':'新约能天使'
+ $('who').textContent=base?'能天使':'新约能天使'
+ express(mood)
  $('place').textContent=base?'拉特兰 · 街道':'拉特兰 · 屋顶'
  $('swap').title=base?'切换到新约能天使':'切换到能天使'
 }
@@ -145,13 +187,14 @@ $('history').onclick=()=>$('log').showModal()
 $('info').onclick=()=>$('about').showModal()
 document.querySelectorAll('dialog button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('play').onclick=()=>latest.paused?latest.play().catch(()=>{}):latest.pause()
-function bubble(me,text,voice){
+function bubble(me,text,voice,reaction){
   const box=document.createElement('div'),name=document.createElement('small'),p=document.createElement('p')
   name.textContent=me?'博士':$('who').textContent
   p.textContent=text
   box.append(name,p)
   $('messages').append(box)
   if(me)return
+  express(voice==='gift-005951.mp3'?'感动':moods.includes(reaction)?reaction:inferMood(text))
   $('words').textContent=text
   $('words').scrollTop=0
   current?.pause()
@@ -181,6 +224,8 @@ bubble(false,$('words').textContent)
 async function send(body){
   if(!body||busy||!online||Date.now()>=end)return
   busy=true
+  const previous=mood
+  express('倾听')
   refresh()
   current?.pause()
   $('hint').textContent='能天使正在回复…'
@@ -188,12 +233,12 @@ async function send(body){
     const res=await fetch(api+'/talk',{method:'POST',headers:{'X-Session':token,
       'Content-Type':'text/plain'},body,signal:AbortSignal.timeout(95000)})
     const data=await res.json()
-    if(!res.ok){$('hint').textContent=data.detail||'专线正忙';return}
+    if(!res.ok){express(previous);$('hint').textContent=data.detail||'专线正忙';return}
     bubble(true,data.text)
-    bubble(false,data.reply,data.audio)
+    bubble(false,data.reply,data.audio,data.mood)
     if(body===$('msg').value.trim())$('msg').value=''
     $('hint').textContent=data.audio?'':'语音暂时不可用'
-  }catch{online=false;$('hint').textContent='暂时没接通，请稍后重试'}
+  }catch{express(previous);online=false;$('hint').textContent='暂时没接通，请稍后重试'}
   finally{busy=false;refresh()}
 }
 $('pie').onclick=()=>{
