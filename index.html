@@ -157,7 +157,7 @@ function bubble(me,text,voice){
   current?.pause()
   $('play').hidden=!voice
   if(!voice)return
-  const a=latest=new Audio(voice==='gift-005951.mp3'?voice:api+voice)
+  const a=latest=new Audio(voice==='gift-005951.mp3'?voice+'?v=2':api+voice)
   a.onerror=()=>{if(a===latest)$('hint').textContent='语音暂时不可用'}
   a.preload='auto'
   a.controls=true
@@ -199,7 +199,7 @@ async function send(body){
 $('pie').onclick=()=>{
   const gift='能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！'
   bubble(true,gift)
-  bubble(false,'哇哦，苹果派！？嘿嘿，老板~这些都是给我的？欸嘿嘿，平时都是我给比别人送货，今天轮到我签收生日礼物了。谢谢老板记得我的生日！来，让我来尝尝你的手艺！','gift-005951.mp3')
+  bubble(false,'哇哦，苹果派！？嘿嘿，老板~这些都是给我的？欸嘿嘿，平时都是我给别人送货，今天轮到我签收生日礼物了。谢谢老板记得我的生日！来，让我来尝尝你的手艺！','gift-005951.mp3')
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
 refresh(); connect(); setInterval(refresh,1000); setInterval(()=>{if(!document.hidden)connect()},30000)
