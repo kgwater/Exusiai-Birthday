@@ -157,7 +157,8 @@ function bubble(me,text,voice){
   current?.pause()
   $('play').hidden=!voice
   if(!voice)return
-  const a=latest=new Audio(voice==='gift-005951.mp3'?voice:'data:audio/mpeg;base64,'+voice)
+  const a=latest=new Audio(voice==='gift-005951.mp3'?voice:api+voice)
+  a.onerror=()=>{if(a===latest)$('hint').textContent='语音暂时不可用'}
   a.preload='auto'
   a.controls=true
   p.append(a)
