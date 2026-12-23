@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>能天使的生日专线 · 12.24</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17181a;color:#222327;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1024px;display:flex;flex-direction:column;height:100vh;height:100dvh;background:#f4f4f1}
+header{position:relative;isolation:isolate;overflow:hidden;flex:none;background:#c83437;color:#fff;padding:25px 6% 20px}
+header:after{content:'12.24';font:bold italic 182px/1 Arial;position:absolute;right:1%;top:0;z-index:-2;color:#fff2}
+header img{position:absolute;height:278px;right:12%;top:0;z-index:-1}
+h1{font-size:32px;line-height:1.3;margin:6px 0}
+small,time{font:600 12px/1.5 Consolas,monospace}
+time{font-size:14px}
+nav,form,.row,#tools{display:flex;align-items:center;gap:10px}
+nav{justify-content:space-between;color:white;background:#252529;padding:8px 6%;font-size:13px}
+nav b{font-weight:500;color:#ffe8ac}
+#messages{flex:1;overflow:auto;padding:20px 6%;scrollbar-width:thin}
+.line{margin-bottom:18px}
+.me{text-align:right}
+.line small{display:block;color:#69696f;margin-bottom:4px}
+.line p{display:inline-block;text-align:left;margin:0;max-width:85%;overflow-wrap:anywhere;background:white;padding:12px 16px;border-radius:0 7px 7px 7px;border:1px solid #dfdfdb}
+.me p{background:#292a2e;color:white;border-radius:7px 0 7px 7px}
+audio{display:block;max-width:100%;height:36px;margin-top:9px}
+footer{background:white;padding:14px 6% max(12px,env(safe-area-inset-bottom));border-top:1px solid #deded9}
+button,input{border:0;font:inherit;color:inherit;border-radius:5px}
+button{cursor:pointer;background:#efefed;min-height:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation;white-space:nowrap}
+button:hover:not(:disabled){filter:brightness(.93)}
+button:disabled{opacity:.48;cursor:default}
+#pie{min-height:34px;color:#8d4516;background:#fff0d5;font-size:14px}
+#tools{justify-content:space-between;font-size:13px;color:#a42b2c;margin-bottom:10px}
+input{min-width:0;flex:1;background:#f4f4f2;height:46px;padding:0 12px;font-size:16px}
+#send,#mic.on{background:#c83437;color:white}
+details{font-size:12px;color:#64656a;margin-top:9px}
+summary{cursor:pointer}
+a{color:inherit}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:590px){
+header{padding:16px 5%}header img{right:3%;height:233px}header:after{font-size:90px}
+h1{font-size:23px}header small{font-size:10px}nav{padding:7px 5%}
+#messages{padding:15px 5%}footer{padding-left:4%;padding-right:4%}button{padding:0 11px}
+form{gap:7px}.line p{max-width:95%}}
+@media(max-height:530px){header{display:none}footer{padding-top:5px}details{display:none}}
+</style>
+<main>
+<header>
+  <img src="portrait.png" alt="能天使">
+  <small>PENGUIN LOGISTICS &nbsp; / &nbsp; 12.24</small>
+  <h1>能天使的生日专线</h1>
+  <span>龙门 · 企鹅物流</span>
+</header>
+<nav><b id="state">正在接通</b><span>距结束 &nbsp; <time id="clock"></time></span></nav>
+<section id="messages" aria-live="polite">
+  <div class="line"><small>能天使</small><p>喂喂，博士？听得见吗？今天我特地把最后一单送早了点，想留点时间跟你聊聊！</p></div>
+</section>
+<footer>
+  <div id="tools">
+    <button id="pie" disabled><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8H7a2.5 2.5 0 1 1 2.5-4C11 5 12 8 12 8Zm0 0h5a2.5 2.5 0 1 0-2.5-4C13 5 12 8 12 8Z"/></svg>送苹果派</button>
+    <span role="status" id="hint"></span>
+  </div>
+  <form>
+    <button type="button" id="mic" title="开始录音，再点一次发送" aria-label="开始录音" disabled><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
+    <input id="msg" maxlength="300" placeholder="对能天使说点什么…" autocomplete="off" aria-label="消息">
+    <button id="send" title="发送" aria-label="发送" disabled><svg viewBox="0 0 24 24"><path d="M22 2 7 22l-1-9-5-4 21-7Z M6 13 22 2"/></svg></button>
+  </form>
+  <details><summary>非官方 AI 对话 · 隐私与活动说明</summary>
+    录音传至活动主机转写，文字由 DeepSeek 处理。请勿透露个人信息。每次录音最多 30 秒，同一会话或公网 IP 共 30 次。活动于北京时间 12 月 24 日结束。
+    角色与美术版权归鹰角网络等权利人所有。资料参考 PRTS
+    <a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
+    <a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
+  </details>
+</footer>
+</main>
+<script>
+let api = ''
+const $ = id => document.getElementById(id)
+const end = Date.parse('2026-12-25T00:00:00+08:00')
+const token = sessionStorage.birthdayId ||= crypto.randomUUID()
+let online=false, busy=false, stream, recorder, timer, current, ctx
+function refresh(){
+  const left=Math.max(0,Math.ceil((end-Date.now())/1000))
+  $('clock').textContent=[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
+  if(!left){online=false;stop(true)}
+  $('state').textContent=!left?'派对已结束':online?'能天使在线':'正在连接专线…'
+  $('mic').disabled=busy||!online
+  $('pie').disabled=$('send').disabled=busy||!online||!!stream
+}
+async function connect(){
+  if(Date.now()>=end||online||busy)return
+  try{
+    if(location.hostname.endsWith('.github.io')){
+      const config=await fetch('./route.json',{cache:'no-store'})
+      api=(await config.json()).api
+      if(!api?.startsWith('https://'))throw Error()
+    }
+    const res=await fetch(api+'/status',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+    online=res.ok&&(await res.json()).open
+    $('hint').textContent=online?'':res.ok?'本场额度已用完':'暂时离线，稍后重试'
+  }catch{$('hint').textContent='线路暂时中断，正在重试'}
+  refresh()
+}
+function bubble(me,text,wav){
+  const box=document.createElement('div'),name=document.createElement('small'),p=document.createElement('p')
+  box.className=me?'line me':'line'
+  name.textContent=me?'博士':'能天使'
+  p.textContent=text
+  box.append(name,p)
+  if(wav){
+    const a=new Audio('data:audio/wav;base64,'+wav)
+    a.controls=true
+    p.append(a)
+    a.onplay=()=>{if(current!==a)current?.pause();current=a}
+    a.play().catch(()=>{})
+  }
+  $('messages').append(box)
+  $('messages').scrollTop=$('messages').scrollHeight
+}
+async function send(body){
+  if(!body||busy||!online||stream)return
+  busy=true
+  refresh()
+  current?.pause()
+  const audio=typeof body!=='string'
+  $('hint').textContent='能天使正在回复…'
+  try{
+    const res=await fetch(api+'/talk',{method:'POST',headers:{'X-Session':token,
+      'Content-Type':audio?'application/octet-stream':'text/plain'},body,signal:AbortSignal.timeout(95000)})
+    const data=await res.json()
+    if(!res.ok){$('hint').textContent=data.detail||'专线正忙';return}
+    bubble(true,data.text)
+    bubble(false,data.reply,data.audio)
+    if(body===$('msg').value.trim())$('msg').value=''
+    $('hint').textContent=data.audio?'':'语音暂时不可用'
+  }catch{online=false;$('hint').textContent='暂时没接通，请稍后重试'}
+  finally{busy=false;refresh()}
+}
+function stop(cancel=false){
+  if(!stream)return
+  clearInterval(timer)
+  if(cancel&&recorder)recorder.onstop=null
+  if(recorder?.state==='recording')recorder.stop()
+  stream.getTracks().forEach(t=>t.stop())
+  stream=null
+  $('mic').classList.remove('on')
+  $('mic').ariaLabel='开始录音'
+  $('hint').textContent=''
+}
+$('mic').onclick=async()=>{
+  if(stream){stop();refresh();return}
+  busy=true;refresh()
+  try{
+    current?.pause()
+    ctx ||= new AudioContext()
+    await ctx.resume()
+    stream=await navigator.mediaDevices.getUserMedia({audio:true})
+    const chunks=[]
+    recorder=new MediaRecorder(stream)
+    recorder.ondataavailable=e=>chunks.push(e.data)
+    recorder.onstop=async()=>{
+      try{
+        const input=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
+        const offline=new OfflineAudioContext(1,Math.min(480000,Math.ceil(input.duration*16000)),16000)
+        const src=offline.createBufferSource()
+        src.buffer=input;src.connect(offline.destination);src.start()
+        const samples=(await offline.startRendering()).getChannelData(0)
+        await send(Int16Array.from(samples,n=>Math.min(1,Math.max(-1,n))*32767))
+      }catch{$('hint').textContent='录音失败，请重试'}
+    }
+    recorder.start()
+    $('mic').classList.add('on')
+    $('mic').ariaLabel='结束录音并发送'
+    let n=30
+    $('hint').textContent='录音中，再点麦克风发送'
+    timer=setInterval(()=>{if(!--n)stop();else $('hint').textContent='录音中 · 剩余 '+n+' 秒'},1000)
+  }catch{stop(true);$('hint').textContent='请允许麦克风权限或用文字'}
+  finally{busy=false;refresh()}
+}
+window.addEventListener('pagehide',()=>stop(true))
+$('pie').onclick=()=>send('能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！')
+document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
+refresh(); connect(); setInterval(refresh,1000); setInterval(connect,12000)
+</script>
+</html>
