@@ -6,73 +6,100 @@
 <title>能天使的生日专线 · 12.24</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#17181a;color:#222327;font:15px/1.6 "Microsoft YaHei",sans-serif}
-main{margin:auto;max-width:1024px;display:flex;flex-direction:column;height:100vh;height:100dvh;background:#f4f4f1}
-header{position:relative;isolation:isolate;overflow:hidden;flex:none;background:#c83437;color:#fff;padding:25px 6% 20px}
-header:after{content:'12.24';font:bold italic 182px/1 Arial;position:absolute;right:1%;top:0;z-index:-2;color:#fff2}
-header img{position:absolute;height:278px;right:12%;top:0;z-index:-1}
-h1{font-size:32px;line-height:1.3;margin:6px 0}
-small,time{font:600 12px/1.5 Consolas,monospace}
-time{font-size:14px}
-nav,form,.row,#tools{display:flex;align-items:center;gap:10px}
-nav{justify-content:space-between;color:white;background:#252529;padding:8px 6%;font-size:13px}
-nav b{font-weight:500;color:#ffe8ac}
-#messages{flex:1;overflow:auto;padding:20px 6%;scrollbar-width:thin}
-.line{margin-bottom:18px}
-.me{text-align:right}
-.line small{display:block;color:#69696f;margin-bottom:4px}
-.line p{display:inline-block;text-align:left;margin:0;max-width:85%;overflow-wrap:anywhere;background:white;padding:12px 16px;border-radius:0 7px 7px 7px;border:1px solid #dfdfdb}
-.me p{background:#292a2e;color:white;border-radius:7px 0 7px 7px}
-audio{display:block;max-width:100%;height:36px;margin-top:9px}
-footer{background:white;padding:14px 6% max(12px,env(safe-area-inset-bottom));border-top:1px solid #deded9}
-button,input{border:0;font:inherit;color:inherit;border-radius:5px}
-button{cursor:pointer;background:#efefed;min-height:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation;white-space:nowrap}
-button:hover:not(:disabled){filter:brightness(.93)}
-button:disabled{opacity:.48;cursor:default}
-#pie{min-height:34px;color:#8d4516;background:#fff0d5;font-size:14px}
-#tools{justify-content:space-between;font-size:13px;color:#a42b2c;margin-bottom:10px}
-input{min-width:0;flex:1;background:#f4f4f2;height:46px;padding:0 12px;font-size:16px}
-#send,#mic.on{background:#c83437;color:white}
-details{font-size:12px;color:#64656a;margin-top:9px}
-summary{cursor:pointer}
-a{color:inherit}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:590px){
-header{padding:16px 5%}header img{right:3%;height:233px}header:after{font-size:90px}
-h1{font-size:23px}header small{font-size:10px}nav{padding:7px 5%}
-#messages{padding:15px 5%}footer{padding-left:4%;padding-right:4%}button{padding:0 11px}
-form{gap:7px}.line p{max-width:95%}}
-@media(max-height:530px){header{display:none}footer{padding-top:5px}details{display:none}}
+body{margin:0;background:#121419;color:white;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;--panel:236px}
+main:before,main:after{content:"";position:absolute;inset:0;z-index:-2}
+main:before{background:center / cover url(roof.webp)}
+main.base:before{background-image:url(street.webp)}
+main:after{z-index:-1;background:linear-gradient(#030d1f80,transparent 17%,transparent 48%,#0a0d1344 65%,#080b10f5 95%)}
+#actor{position:absolute;left:50%;transform:translateX(-50%);top:2%;width:calc((100dvh - var(--panel)) * 2.32);z-index:-2}
+header,nav,form,.speaker,.meta,.bar{display:flex;align-items:center;gap:10px}
+header,.bar,.meta{justify-content:space-between}
+header{padding:26px 4%;align-items:flex-start}
+h1{font-size:23px;line-height:1.35;margin:0;text-shadow:0 1px 5px #1118}
+h1 b{font:italic bold 30px Arial;margin-right:12px}
+#place{font-size:13px;text-shadow:0 1px 4px #111}
+button,input{border:0;color:inherit;font:inherit;border-radius:0;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;background:#121821c9;cursor:pointer;white-space:nowrap}
+button:enabled:hover{filter:brightness(1.25);outline:1px solid #fffc}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+footer{position:absolute;bottom:0;width:100%;background:#0a0c11ba;min-height:var(--panel);padding:0 7% max(16px,env(safe-area-inset-bottom));border-top:1px solid #ffffff66}
+.bar{margin-top:-25px}
+.speaker{background:#16191df7;box-shadow:inset 5px 0 #ff6058;font-size:20px;font-weight:bold;min-height:50px;padding:0 30px 0 20px;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+.speaker small{font:italic 12px Arial;color:#c6cbd2}
+#pie{background:#f2cd80;color:#261906;padding:0 20px;font-weight:bold;border-bottom:3px solid #b57832}
+#play{background:#13191ff5;position:relative}
+#play:after{content:"";position:absolute;bottom:0;left:0;width:var(--progress,0%);height:2px;background:#efbf6b}
+#play:not(.playing) svg:last-child,#play.playing svg:first-child,[hidden]{display:none}
+#words{font-size:20px;line-height:1.7;height:3.4em;overflow:auto;overflow-wrap:anywhere;margin:17px 0 15px;text-shadow:0 1px 2px #000}
+.meta{font-size:12px;color:#d7dadc;min-height:30px}
+#hint{color:#f2cc83}
+input{flex:1;padding:10px 14px;background:#ffffff14;outline-offset:2px;border:1px solid #ffffff45}
+input::placeholder{color:#fff}
+form button{background:#ffffff20;min-height:47px;width:52px}
+#send,#mic.on{background:#cb4642}
+dialog{width:min(560px,94%);max-height:80dvh;overflow:auto;padding:0 22px 24px;background:#171b21;color:white;border:1px solid #ffffff60}
+dialog::backdrop{background:#080c13ac}
+dialog header{position:sticky;top:0;align-items:center;background:#171b21;padding:12px 0}
+dialog p{margin:4px 0 16px;overflow-wrap:anywhere}
+dialog small,dialog a{color:#ffd489}
+audio{display:block;max-width:100%;height:34px;margin-top:8px}
+@media(max-width:760px){
+ main{--panel:272px}
+ header{padding-top:16px}nav{gap:4px}
+ h1{font-size:17px}h1 b{display:block;font-size:24px}
+ #actor{top:12%;width:calc((100dvh - var(--panel)) * 1.94)}
+ footer{padding-inline:5%}
+ .speaker{padding:0 18px 0 12px;font-size:17px}
+ .speaker small{display:none}
+ #words{font-size:17px;height:6.8em;margin:10px 0}
+ #pie{padding:0 10px;font-size:14px}
+ .bar,.meta,form{gap:5px}
+ .meta{font-size:11px}
+}
+@media(max-height:570px){
+ main{--panel:148px}
+ header{padding:8px 3%}h1{font-size:15px}h1 b{font-size:20px}
+ #actor{top:0;width:calc((100dvh - var(--panel))*2.4)}
+ footer{padding:0 4% 6px}
+ .bar{margin-top:-20px}.speaker,button,form button{min-height:36px}
+ #words{height:3em;line-height:1.5;font-size:15px;margin:6px 0 2px}
+ .meta{min-height:22px}input{padding:4px 8px}
+}
 </style>
-<main>
+<main id="scene">
+<img id="actor" alt="新约能天使" src="new.webp">
 <header>
-  <img src="portrait.png" alt="能天使">
-  <small>PENGUIN LOGISTICS &nbsp; / &nbsp; 12.24</small>
-  <h1>能天使的生日专线</h1>
-  <span>龙门 · 企鹅物流</span>
+ <div><h1><b>12.24</b>生日专线</h1><span id="place">拉特兰 · 屋顶</span></div>
+ <nav>
+ <button id="swap" title="切换到能天使" aria-label="切换造型"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg></button>
+ <button id="history" title="对话记录" aria-label="对话记录"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button>
+ <button id="info" title="活动信息" aria-label="活动信息"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+ </nav>
 </header>
-<nav><b id="state">正在接通</b><span>距结束 &nbsp; <time id="clock"></time></span></nav>
-<section id="messages" aria-live="polite">
-  <div class="line"><small>能天使</small><p>喂喂，博士？听得见吗？今天我特地把最后一单送早了点，想留点时间跟你聊聊！</p></div>
-</section>
 <footer>
-  <div id="tools">
-    <button id="pie" disabled><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8H7a2.5 2.5 0 1 1 2.5-4C11 5 12 8 12 8Zm0 0h5a2.5 2.5 0 1 0-2.5-4C13 5 12 8 12 8Z"/></svg>送苹果派</button>
-    <span role="status" id="hint"></span>
-  </div>
-  <form>
-    <button type="button" id="mic" title="开始录音，再点一次发送" aria-label="开始录音" disabled><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
-    <input id="msg" maxlength="300" placeholder="对能天使说点什么…" autocomplete="off" aria-label="消息">
-    <button id="send" title="发送" aria-label="发送" disabled><svg viewBox="0 0 24 24"><path d="M22 2 7 22l-1-9-5-4 21-7Z M6 13 22 2"/></svg></button>
-  </form>
-  <details><summary>非官方 AI 对话 · 隐私与活动说明</summary>
-    录音传至活动主机转写，文字由 DeepSeek 处理。请勿透露个人信息。每次录音最多 30 秒，同一会话或公网 IP 共 30 次。活动于北京时间 12 月 24 日结束。
-    角色与美术版权归鹰角网络等权利人所有。资料参考 PRTS
-    <a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
-    <a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
-  </details>
+ <div class="bar">
+   <div class="speaker"><span id="who">新约能天使</span><small>EXUSIAI</small></div>
+   <button id="play" title="播放或暂停当前语音" aria-label="播放或暂停" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg></button>
+   <button id="pie"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg>送苹果派</button>
+ </div>
+ <p id="words" aria-live="polite">喂喂，博士？听得见吗？今天我特地把最后一单送早了点，想留点时间跟你聊聊！</p>
+ <form>
+  <button id="mic" type="button" title="录音，再点一次发送" aria-label="开始录音" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
+  <input id="msg" maxlength="300" placeholder="对能天使说点什么…" autocomplete="off" aria-label="消息">
+  <button id="send" title="发送" aria-label="发送" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg></button>
+ </form>
+ <div class="meta"><span id="state">正在连接</span><span id="hint" role="status"></span><time id="clock" title="距活动结束"></time></div>
 </footer>
 </main>
+<dialog id="log"><header>对话记录<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div id="messages"></div></dialog>
+<dialog id="about"><header>生日专线 · 非官方 AI 对话<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
+<p>苹果派留言为预录语音。活动于北京时间 12 月 24 日结束。实时录音传至活动主机转写，文字由 DeepSeek 处理。请勿透露个人信息。每次录音限 30 秒，同一会话或公网 IP 共 30 次。</p>
+角色与美术版权归鹰角网络等权利人所有。立绘及场景来自 PRTS
+<a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
+<a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
+</dialog>
 <script>
 let api = ''
 const $ = id => document.getElementById(id)
@@ -81,9 +108,11 @@ const token = sessionStorage.birthdayId ||= crypto.randomUUID()
 let online=false, busy=false, stream, recorder, timer, current, ctx
 function refresh(){
   const left=Math.max(0,Math.ceil((end-Date.now())/1000))
-  $('clock').textContent=[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
+  $('clock').textContent='剩余 '+[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
   if(!left){online=false;stop(true)}
-  $('state').textContent=!left?'派对已结束':online?'能天使在线':'正在连接专线…'
+  $('state').textContent=!left?'派对已结束':online?'能天使在线':'专线离线'
+  $('msg').placeholder=online?'对能天使说点什么…':'实时通话暂未接通'
+  $('msg').disabled=!online
   $('mic').disabled=busy||!online
   $('send').disabled=busy||!online||!!stream
   $('pie').disabled=busy||!!stream
@@ -99,25 +128,52 @@ async function connect(){
     const res=await fetch(api+'/status',{cache:'no-store',signal:AbortSignal.timeout(10000)})
     online=res.ok&&(await res.json()).open
     $('hint').textContent=online?'':res.ok?'本场额度已用完':'暂时离线，稍后重试'
-  }catch{$('hint').textContent='线路暂时中断，正在重试'}
+  }catch{$('hint').textContent=''}
   refresh()
 }
+let latest
+$('swap').onclick=()=>{
+ const base=$('scene').classList.toggle('base')
+ $('actor').src=base?'base.webp':'new.webp'
+ $('actor').alt=$('who').textContent=base?'能天使':'新约能天使'
+ $('place').textContent=base?'拉特兰 · 街道':'拉特兰 · 屋顶'
+ $('swap').title=base?'切换到新约能天使':'切换到能天使'
+}
+$('history').onclick=()=>$('log').showModal()
+$('info').onclick=()=>$('about').showModal()
+document.querySelectorAll('dialog button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('play').onclick=()=>latest.paused?latest.play().catch(()=>{}):latest.pause()
 function bubble(me,text,wav){
   const box=document.createElement('div'),name=document.createElement('small'),p=document.createElement('p')
-  box.className=me?'line me':'line'
-  name.textContent=me?'博士':'能天使'
+  name.textContent=me?'博士':$('who').textContent
   p.textContent=text
   box.append(name,p)
-  if(wav){
-    const a=new Audio(wav==='gift.mp3'?wav:'data:audio/wav;base64,'+wav)
-    a.controls=true
-    p.append(a)
-    a.onplay=()=>{if(current!==a)current?.pause();current=a}
-    a.play().catch(()=>{})
-  }
   $('messages').append(box)
-  $('messages').scrollTop=$('messages').scrollHeight
+  if(me)return
+  $('words').textContent=text
+  $('words').scrollTop=0
+  current?.pause()
+  $('play').hidden=!wav
+  if(!wav)return
+  const a=latest=new Audio(wav==='gift-005951.mp3'?wav:'data:audio/wav;base64,'+wav)
+  a.controls=true
+  p.append(a)
+  a.onplay=()=>{
+    if(current!==a)current?.pause()
+    current=a
+    if(a===latest)$('play').classList.add('playing')
+  }
+  a.onpause=()=>{if(a===latest)$('play').classList.remove('playing')}
+  a.ontimeupdate=()=>{
+    if(latest!==a)return
+    const progress=a.currentTime/a.duration||0
+    $('play').style.setProperty('--progress',progress*100+'%')
+    const el=$('words')
+    el.scrollTop=Math.max(0,el.scrollHeight*progress-el.clientHeight*.6)
+  }
+  a.play().catch(()=>{})
 }
+bubble(false,$('words').textContent)
 async function send(body){
   if(!body||busy||!online||stream)return
   busy=true
@@ -181,9 +237,8 @@ $('mic').onclick=async()=>{
 window.addEventListener('pagehide',()=>stop(true))
 $('pie').onclick=()=>{
   const gift='能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！'
-  if(online)return send(gift)
   bubble(true,gift)
-  bubble(false,'生日留言 · 预录语音','gift.mp3')
+  bubble(false,'哇哦，苹果派！？嘿嘿，老板~这些都是给我的？欸嘿嘿，平时都是我给比别人送货，今天轮到我签收生日礼物了。谢谢老板记得我的生日！来，让我来尝尝你的手艺！','gift-005951.mp3')
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
 refresh(); connect(); setInterval(refresh,1000); setInterval(connect,12000)
