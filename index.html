@@ -85,7 +85,8 @@ function refresh(){
   if(!left){online=false;stop(true)}
   $('state').textContent=!left?'派对已结束':online?'能天使在线':'正在连接专线…'
   $('mic').disabled=busy||!online
-  $('pie').disabled=$('send').disabled=busy||!online||!!stream
+  $('send').disabled=busy||!online||!!stream
+  $('pie').disabled=busy||!!stream
 }
 async function connect(){
   if(Date.now()>=end||online||busy)return
@@ -108,7 +109,7 @@ function bubble(me,text,wav){
   p.textContent=text
   box.append(name,p)
   if(wav){
-    const a=new Audio('data:audio/wav;base64,'+wav)
+    const a=new Audio(wav==='gift.mp3'?wav:'data:audio/wav;base64,'+wav)
     a.controls=true
     p.append(a)
     a.onplay=()=>{if(current!==a)current?.pause();current=a}
@@ -178,7 +179,12 @@ $('mic').onclick=async()=>{
   finally{busy=false;refresh()}
 }
 window.addEventListener('pagehide',()=>stop(true))
-$('pie').onclick=()=>send('能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！')
+$('pie').onclick=()=>{
+  const gift='能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！'
+  if(online)return send(gift)
+  bubble(true,gift)
+  bubble(false,'生日留言 · 预录语音','gift.mp3')
+}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
 refresh(); connect(); setInterval(refresh,1000); setInterval(connect,12000)
 </script>
