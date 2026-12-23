@@ -38,7 +38,7 @@ footer{position:absolute;bottom:0;width:100%;background:#0a0c11ba;min-height:var
 input{flex:1;padding:10px 14px;background:#ffffff14;outline-offset:2px;border:1px solid #ffffff45}
 input::placeholder{color:#fff}
 form button{background:#ffffff20;min-height:47px;width:52px}
-#send,#mic.on{background:#cb4642}
+#send{background:#cb4642}
 dialog{width:min(560px,94%);max-height:80dvh;overflow:auto;padding:0 22px 24px;background:#171b21;color:white;border:1px solid #ffffff60}
 dialog::backdrop{background:#080c13ac}
 dialog header{position:sticky;top:0;align-items:center;background:#171b21;padding:12px 0}
@@ -86,8 +86,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
  </div>
  <p id="words" aria-live="polite">喂喂，博士？听得见吗？今天我特地把最后一单送早了点，想留点时间跟你聊聊！</p>
  <form>
-  <button id="mic" type="button" title="录音，再点一次发送" aria-label="开始录音" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
-  <input id="msg" maxlength="300" placeholder="对能天使说点什么…" autocomplete="off" aria-label="消息">
+  <input id="msg" maxlength="300" placeholder="给能天使发消息…" autocomplete="off" aria-label="消息">
   <button id="send" title="发送" aria-label="发送" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg></button>
  </form>
  <div class="meta"><span id="state">正在连接</span><span id="hint" role="status"></span><time id="clock" title="距活动结束"></time></div>
@@ -95,7 +94,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
 </main>
 <dialog id="log"><header>对话记录<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div id="messages"></div></dialog>
 <dialog id="about"><header>生日专线 · 非官方 AI 对话<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
-<p>苹果派留言为预录语音。活动于北京时间 12 月 24 日结束。实时录音传至活动主机转写，文字由 DeepSeek 处理。请勿透露个人信息。每次录音限 30 秒，同一会话或公网 IP 共 30 次。</p>
+<p>苹果派留言为预录语音。活动于北京时间 12 月 24 日结束。文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。请勿透露个人信息。每条消息限 300 字，同一会话或公网 IP 共 30 次。</p>
 角色与美术版权归鹰角网络等权利人所有。立绘及场景来自 PRTS
 <a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
 <a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
@@ -105,30 +104,33 @@ let api = ''
 const $ = id => document.getElementById(id)
 const end = Date.parse('2026-12-25T00:00:00+08:00')
 const token = sessionStorage.birthdayId ||= crypto.randomUUID()
-let online=false, busy=false, stream, recorder, timer, current, ctx
+let online=false, busy=false, current, connecting=false
 function refresh(){
   const left=Math.max(0,Math.ceil((end-Date.now())/1000))
   $('clock').textContent='剩余 '+[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
-  if(!left){online=false;stop(true)}
+  if(!left){online=false}
   $('state').textContent=!left?'派对已结束':online?'能天使在线':'专线离线'
-  $('msg').placeholder=online?'对能天使说点什么…':'实时通话暂未接通'
+  $('msg').placeholder=online?'对能天使说点什么…':'文字专线暂未接通'
   $('msg').disabled=!online
-  $('mic').disabled=busy||!online
-  $('send').disabled=busy||!online||!!stream
-  $('pie').disabled=busy||!!stream
+  $('send').disabled=busy||!online
+  $('pie').disabled=busy
 }
 async function connect(){
-  if(Date.now()>=end||online||busy)return
+  if(Date.now()>=end||busy||connecting)return
+  connecting=true
   try{
     if(location.hostname.endsWith('.github.io')){
-      const config=await fetch('./route.json',{cache:'no-store'})
-      api=(await config.json()).api
+      const config=await fetch('./route.json?t='+Math.floor(Date.now()/30000),{cache:'no-store'})
+      const next=(await config.json()).api
+      if(online&&api===next)return
+      api=next
       if(!api?.startsWith('https://'))throw Error()
     }
-    const res=await fetch(api+'/status',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+    const res=await fetch(api+'/status',{cache:'no-store',signal:AbortSignal.timeout(20000)})
     online=res.ok&&(await res.json()).open
     $('hint').textContent=online?'':res.ok?'本场额度已用完':'暂时离线，稍后重试'
-  }catch{$('hint').textContent=''}
+  }catch{online=false}
+  finally{connecting=false}
   refresh()
 }
 let latest
@@ -143,7 +145,7 @@ $('history').onclick=()=>$('log').showModal()
 $('info').onclick=()=>$('about').showModal()
 document.querySelectorAll('dialog button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('play').onclick=()=>latest.paused?latest.play().catch(()=>{}):latest.pause()
-function bubble(me,text,wav){
+function bubble(me,text,voice){
   const box=document.createElement('div'),name=document.createElement('small'),p=document.createElement('p')
   name.textContent=me?'博士':$('who').textContent
   p.textContent=text
@@ -153,9 +155,10 @@ function bubble(me,text,wav){
   $('words').textContent=text
   $('words').scrollTop=0
   current?.pause()
-  $('play').hidden=!wav
-  if(!wav)return
-  const a=latest=new Audio(wav==='gift-005951.mp3'?wav:'data:audio/wav;base64,'+wav)
+  $('play').hidden=!voice
+  if(!voice)return
+  const a=latest=new Audio(voice==='gift-005951.mp3'?voice:'data:audio/mpeg;base64,'+voice)
+  a.preload='auto'
   a.controls=true
   p.append(a)
   a.onplay=()=>{
@@ -175,15 +178,14 @@ function bubble(me,text,wav){
 }
 bubble(false,$('words').textContent)
 async function send(body){
-  if(!body||busy||!online||stream)return
+  if(!body||busy||!online||Date.now()>=end)return
   busy=true
   refresh()
   current?.pause()
-  const audio=typeof body!=='string'
   $('hint').textContent='能天使正在回复…'
   try{
     const res=await fetch(api+'/talk',{method:'POST',headers:{'X-Session':token,
-      'Content-Type':audio?'application/octet-stream':'text/plain'},body,signal:AbortSignal.timeout(95000)})
+      'Content-Type':'text/plain'},body,signal:AbortSignal.timeout(95000)})
     const data=await res.json()
     if(!res.ok){$('hint').textContent=data.detail||'专线正忙';return}
     bubble(true,data.text)
@@ -193,54 +195,12 @@ async function send(body){
   }catch{online=false;$('hint').textContent='暂时没接通，请稍后重试'}
   finally{busy=false;refresh()}
 }
-function stop(cancel=false){
-  if(!stream)return
-  clearInterval(timer)
-  if(cancel&&recorder)recorder.onstop=null
-  if(recorder?.state==='recording')recorder.stop()
-  stream.getTracks().forEach(t=>t.stop())
-  stream=null
-  $('mic').classList.remove('on')
-  $('mic').ariaLabel='开始录音'
-  $('hint').textContent=''
-}
-$('mic').onclick=async()=>{
-  if(stream){stop();refresh();return}
-  busy=true;refresh()
-  try{
-    current?.pause()
-    ctx ||= new AudioContext()
-    await ctx.resume()
-    stream=await navigator.mediaDevices.getUserMedia({audio:true})
-    const chunks=[]
-    recorder=new MediaRecorder(stream)
-    recorder.ondataavailable=e=>chunks.push(e.data)
-    recorder.onstop=async()=>{
-      try{
-        const input=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
-        const offline=new OfflineAudioContext(1,Math.min(480000,Math.ceil(input.duration*16000)),16000)
-        const src=offline.createBufferSource()
-        src.buffer=input;src.connect(offline.destination);src.start()
-        const samples=(await offline.startRendering()).getChannelData(0)
-        await send(Int16Array.from(samples,n=>Math.min(1,Math.max(-1,n))*32767))
-      }catch{$('hint').textContent='录音失败，请重试'}
-    }
-    recorder.start()
-    $('mic').classList.add('on')
-    $('mic').ariaLabel='结束录音并发送'
-    let n=30
-    $('hint').textContent='录音中，再点麦克风发送'
-    timer=setInterval(()=>{if(!--n)stop();else $('hint').textContent='录音中 · 剩余 '+n+' 秒'},1000)
-  }catch{stop(true);$('hint').textContent='请允许麦克风权限或用文字'}
-  finally{busy=false;refresh()}
-}
-window.addEventListener('pagehide',()=>stop(true))
 $('pie').onclick=()=>{
   const gift='能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！'
   bubble(true,gift)
   bubble(false,'哇哦，苹果派！？嘿嘿，老板~这些都是给我的？欸嘿嘿，平时都是我给比别人送货，今天轮到我签收生日礼物了。谢谢老板记得我的生日！来，让我来尝尝你的手艺！','gift-005951.mp3')
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
-refresh(); connect(); setInterval(refresh,1000); setInterval(connect,12000)
+refresh(); connect(); setInterval(refresh,1000); setInterval(()=>{if(!document.hidden)connect()},30000)
 </script>
 </html>
