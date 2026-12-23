@@ -244,7 +244,7 @@ function bubble(me,text,voice,reaction,lang=language){
   $('play').hidden=!voice
   if(!voice)return
   const gift=voice==='gift-005951.mp3'
-  const a=latest=new Audio(gift?(lang==='ja'?'gift-ja.mp3':voice+'?v=2'):api+voice)
+  const a=latest=new Audio(gift?(lang==='ja'?'gift-ja.mp3?v=leader':voice+'?v=2'):api+voice)
   a.setAttribute('aria-label',lang==='ja'?'日语语音':'中文语音')
   $('hint').textContent=gift?'':'语音生成中…'
   a.oncanplay=()=>{if(a===latest&&!busy)$('hint').textContent=''}
