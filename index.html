@@ -70,6 +70,20 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
  #words{height:3em;line-height:1.5;font-size:15px;margin:6px 0 2px}
  .meta{min-height:22px}input{padding:4px 8px}
 }
+#about{border-top:3px solid #f2cd80;padding:0 24px 22px;font-size:14px;line-height:1.7}
+#about header{font-size:18px;font-weight:bold}
+#about p{color:#d3d6de;margin:12px 0}
+#about .delay{color:#ffdc98}
+.languages{display:inline-flex;gap:2px;align-items:center;background:#13171e}
+.languages button{font-size:14px;background:#ffffff13;min-width:54px;padding:0 10px}
+.languages button[aria-pressed=true]{color:#17181a;background:#f2cd80}
+#about .languages{display:flex;background:none}
+#about .languages button{flex:1}
+#about .languages:before{content:'回复语音';margin-right:16px}
+.modal-actions{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+#start{padding:0 26px;background:#cb4642;color:#fff;font-weight:bold}
+#about .credits{font-size:12px;color:#a9afb9}
+@media(max-width:600px){form .languages button{padding:0 6px;min-width:42px;font-size:13px}form #send{width:40px}form input{padding:10px 7px;font-size:16px}}
 </style>
 <main id="scene">
 <div id="actor" role="img" aria-label="新约能天使"><img src="new.webp" alt=""></div>
@@ -89,6 +103,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
  </div>
  <p id="words" aria-live="polite">喂喂，博士？听得见吗？今天我特地把最后一单送早了点，想留点时间跟你聊聊！</p>
  <form>
+  <div class="languages" role="group" aria-label="回复语音"></div>
   <input id="msg" maxlength="300" placeholder="给能天使发消息…" autocomplete="off" aria-label="消息">
   <button id="send" title="发送" aria-label="发送" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg></button>
  </form>
@@ -97,11 +112,20 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
 </main>
 <dialog id="log"><header>对话记录<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div id="messages"></div></dialog>
 <dialog id="about"><header>生日专线 · 非官方 AI 对话<button aria-label="关闭"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header>
-<p>苹果派留言为预录语音。活动于北京时间 12 月 24 日结束。文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。请勿透露个人信息。每条消息限 300 字，同一会话或公网 IP 共 30 次。</p>
+<div class="languages" role="group" aria-label="回复语音"></div>
+<p class="delay">语音会比中文台词晚一些，网络繁忙时可能需要数十秒。日语还需等待翻译。</p>
+<p>活动截至北京时间 12 月 24 日 23:59。每条消息限 300 字，同一会话或公网 IP 共 30 次。苹果派留言为预录语音。</p>
+<p>文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。请勿透露个人信息。</p>
+<div class="credits">
 角色与美术版权归鹰角网络等权利人所有。立绘及场景来自 PRTS
 <a href="https://prts.wiki/w/剧情资源概览" target="_blank" rel="noopener">剧情资源概览</a>、
 <a href="https://prts.wiki/w/能天使" target="_blank" rel="noopener">能天使</a>、
 <a href="https://prts.wiki/w/新约能天使" target="_blank" rel="noopener">新约能天使</a>。
+</div>
+<div class="modal-actions">
+ <a href="https://github.com/kgwater/Exusiai-Birthday/blob/main/guide.md" target="_blank" rel="noopener">操作指南</a>
+ <button id="start" autofocus>进入专线</button>
+</div>
 </dialog>
 <script>
 let api = ''
@@ -109,6 +133,24 @@ const $ = id => document.getElementById(id)
 const end = Date.parse('2026-12-25T00:00:00+08:00')
 const token = sessionStorage.birthdayId ||= crypto.randomUUID()
 let online=false, busy=false, current, connecting=false
+let language=localStorage.getItem('birthdayVoice')==='ja'?'ja':'zh'
+function chooseVoice(lang){
+  language=lang
+  localStorage.setItem('birthdayVoice',lang)
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang))
+}
+for(const bar of document.querySelectorAll('.languages')){
+  for(const [code,title] of [['zh','中文'],['ja','日语']]){
+    const b=document.createElement('button')
+    b.type='button'
+    b.dataset.lang=code
+    b.textContent=title
+    b.title=title+'语音'
+    b.onclick=()=>chooseVoice(code)
+    bar.append(b)
+  }
+}
+chooseVoice(language)
 function refresh(){
   const left=Math.max(0,Math.ceil((end-Date.now())/1000))
   $('clock').textContent='剩余 '+[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':')
@@ -185,9 +227,10 @@ $('swap').onclick=()=>{
 }
 $('history').onclick=()=>$('log').showModal()
 $('info').onclick=()=>$('about').showModal()
-document.querySelectorAll('dialog button').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+document.querySelectorAll('dialog header button,#start').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('about').showModal()
 $('play').onclick=()=>latest.paused?latest.play().catch(()=>{}):latest.pause()
-function bubble(me,text,voice,reaction){
+function bubble(me,text,voice,reaction,lang=language){
   const box=document.createElement('div'),name=document.createElement('small'),p=document.createElement('p')
   name.textContent=me?'博士':$('who').textContent
   p.textContent=text
@@ -200,7 +243,11 @@ function bubble(me,text,voice,reaction){
   current?.pause()
   $('play').hidden=!voice
   if(!voice)return
-  const a=latest=new Audio(voice==='gift-005951.mp3'?voice+'?v=2':api+voice)
+  const gift=voice==='gift-005951.mp3'
+  const a=latest=new Audio(gift?(lang==='ja'?'gift-ja.mp3':voice+'?v=2'):api+voice)
+  a.setAttribute('aria-label',lang==='ja'?'日语语音':'中文语音')
+  $('hint').textContent=gift?'':'语音生成中…'
+  a.oncanplay=()=>{if(a===latest&&!busy)$('hint').textContent=''}
   a.onerror=()=>{if(a===latest)$('hint').textContent='语音暂时不可用'}
   a.preload='auto'
   a.controls=true
@@ -230,14 +277,15 @@ async function send(body){
   current?.pause()
   $('hint').textContent='能天使正在回复…'
   try{
-    const res=await fetch(api+'/talk',{method:'POST',headers:{'X-Session':token,
+    const lang=language
+    const res=await fetch(api+'/talk?lang='+lang,{method:'POST',headers:{'X-Session':token,
       'Content-Type':'text/plain'},body,signal:AbortSignal.timeout(95000)})
     const data=await res.json()
     if(!res.ok){express(previous);$('hint').textContent=data.detail||'专线正忙';return}
     bubble(true,data.text)
-    bubble(false,data.reply,data.audio,data.mood)
+    bubble(false,data.reply,data.audio,data.mood,lang)
     if(body===$('msg').value.trim())$('msg').value=''
-    $('hint').textContent=data.audio?'':'语音暂时不可用'
+    if(!data.audio)$('hint').textContent='语音暂时不可用'
   }catch{express(previous);online=false;$('hint').textContent='暂时没接通，请稍后重试'}
   finally{busy=false;refresh()}
 }
