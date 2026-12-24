@@ -115,7 +115,7 @@ audio{display:block;max-width:100%;height:34px;margin-top:8px}
 <div class="languages" role="group" aria-label="回复语音"></div>
 <p class="delay">语音会比中文台词晚一些，网络繁忙时可能需要数十秒。日语还需等待翻译。</p>
 <p>活动截至北京时间 12 月 24 日 23:59。每条消息限 300 字，同一会话或公网 IP 共 30 次。苹果派留言为预录语音。</p>
-<p>文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。请勿透露个人信息。</p>
+<p>文字通过 localhost.run 传至活动主机，由 DeepSeek 处理。活动统计记录回复和送礼的次数、时间及语音语言。请勿透露个人信息。</p>
 <div class="credits">
 角色与美术版权归鹰角网络等权利人所有。立绘及场景来自 PRTS
 <a href="https://prts.wiki/w/剧情资源概览" target="_blank" rel="noopener">剧情资源概览</a>、
@@ -168,12 +168,13 @@ async function connect(){
     if(location.hostname.endsWith('.github.io')){
       const config=await fetch('./route.json?t='+Math.floor(Date.now()/30000),{cache:'no-store'})
       const next=(await config.json()).api
-      if(online&&api===next)return
+      if(online&&api===next){flushPies();return}
       api=next
       if(!api?.startsWith('https://'))throw Error()
     }
     const res=await fetch(api+'/status',{cache:'no-store',signal:AbortSignal.timeout(20000)})
     online=res.ok&&(await res.json()).open
+    if(res.ok)flushPies()
     $('hint').textContent=online?'':res.ok?'本场额度已用完':'暂时离线，稍后重试'
   }catch{online=false}
   finally{connecting=false}
@@ -289,10 +290,36 @@ async function send(body){
   }catch{express(previous);online=false;$('hint').textContent='暂时没接通，请稍后重试'}
   finally{busy=false;refresh()}
 }
+const piePrefix='birthday.20261224.pie.'
+let sendingPies=false
+async function flushPies(){
+  if(sendingPies||Date.now()>=end||(!api&&location.hostname.endsWith('.github.io')))return
+  sendingPies=true
+  try{
+    for(const key of Object.keys(localStorage)){
+      if(!key.startsWith(piePrefix))continue
+      const id=key.slice(piePrefix.length)
+      const lang=localStorage.getItem(key)
+      if(!/^[a-f0-9-]{36}$/.test(id)||!['zh','ja'].includes(lang))continue
+      const res=await fetch(api+'/pie/'+id+'?lang='+lang,{
+        method:'POST',keepalive:true,signal:AbortSignal.timeout(15000)
+      })
+      if(res.status!==204)break
+      localStorage.removeItem(key)
+    }
+  }catch{
+    // A later connection check will retry with the same id.
+  }finally{sendingPies=false}
+}
+window.addEventListener('online',flushPies)
 $('pie').onclick=()=>{
   const gift='能天使，生日快乐！这些苹果派是我特意为你准备的，快尝尝吧！'
   bubble(true,gift)
   bubble(false,'哇哦，苹果派！？嘿嘿，老板~这些都是给我的？欸嘿嘿，平时都是我给别人送货，今天轮到我签收生日礼物了。谢谢老板记得我的生日！来，让我来尝尝你的手艺！','gift-005951.mp3')
+  if(Date.now()<end){
+    localStorage.setItem(piePrefix+crypto.randomUUID(),language)
+    flushPies()
+  }
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value.trim())}
 refresh(); connect(); setInterval(refresh,1000); setInterval(()=>{if(!document.hidden)connect()},30000)
